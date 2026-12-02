@@ -145,21 +145,13 @@ void ChangeClientTeamEx(int client, any newTeam)
 		return;
 	}
 
-	int currentTeam = GetEntProp(client, Prop_Send, "m_iTeamNum");
-
-	// Safely swap team
+	// m_iTeamNum may be spoofed (friendlyfire), so remove from every list
 	int team = MaxClients+1;
 	while((team=FindEntityByClassname(team, "tf_team")) != -1)
 	{
-		int entityTeam = GetEntProp(team, Prop_Send, "m_iTeamNum");
-		if(entityTeam == currentTeam)
-		{
-			SDKCall(SDKTeamRemovePlayer, team, client);
-		}
-		else if(entityTeam == newTeam)
-		{
+		SDKCall(SDKTeamRemovePlayer, team, client);
+		if(GetEntProp(team, Prop_Send, "m_iTeamNum") == newTeam)
 			SDKCall(SDKTeamAddPlayer, team, client);
-		}
 	}
 	SetEntProp(client, Prop_Send, "m_iTeamNum", newTeam);
 }
