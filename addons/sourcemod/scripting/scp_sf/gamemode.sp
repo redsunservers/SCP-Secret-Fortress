@@ -63,6 +63,8 @@ static ArrayList SetupList;
 static Handle WaveTimer;
 static Handle WavePreTimer;
 static int WaveIndex = -1;
+static float WaveAt;
+static int WaveNextGroup = -1;
 static Function WaveFunc;
 static float WaveTimes[2];
 static float WavePreTime;
@@ -516,6 +518,8 @@ bool Gamemode_RoundStart()
 		}
 			
 		WaveTimer = CreateTimer(WaveTime, Gamemode_WaveTimer, _, TIMER_FLAG_NO_MAPCHANGE);
+		WaveAt = GetGameTime() + WaveTime;
+		WaveNextGroup = -1;
 	}
 	
 	return true;
@@ -543,6 +547,8 @@ void Gamemode_RoundEnd()
 {
 	delete GameInfo;
 	GameInfo = null;
+	WaveAt = 0.0;
+	WaveNextGroup = -1;
 
 	if(WaveTimer)
 	{
@@ -616,6 +622,7 @@ public Action Gamemode_WavePreTimer(Handle timer)
 	{
 		WaveEnum wave;
 		WaveList.GetArray(WaveIndex, wave);
+		WaveNextGroup = wave.Group;
 		TriggerRelays(wave.TriggerPre);
 	}
 
@@ -624,6 +631,8 @@ public Action Gamemode_WavePreTimer(Handle timer)
 
 public Action Gamemode_WaveTimer(Handle timer)
 {
+	WaveAt = 0.0;
+	WaveNextGroup = -1;
 	ArrayList players = DeadPlayersList();
 
 	ArrayList classes;
@@ -738,6 +747,7 @@ public Action Gamemode_WaveTimer(Handle timer)
 	if(next > 0)
 	{
 		WaveTimer = CreateTimer(next, Gamemode_WaveTimer, _, TIMER_FLAG_NO_MAPCHANGE);
+		WaveAt = GetGameTime() + next;
 	
 		// Send a notification to the map before the actual spawn happens
 		// allows the map to setup something like a helicopter animation beforehand
@@ -806,6 +816,16 @@ void Gamemode_AddValue(const char[] key, int amount=1)
 bool Gamemode_GetValue(const char[] key, int &value)
 {
 	return GameInfo.GetValue(key, value);
+}
+
+bool Gamemode_GetWaveInfo(float &timeLeft, int &group)
+{
+	if(WaveAt <= 0.0)
+		return false;
+
+	timeLeft = WaveAt - GetGameTime();
+	group = WaveNextGroup;
+	return true;
 }
 
 void Gamemode_GiveTicket(int group, int amount)

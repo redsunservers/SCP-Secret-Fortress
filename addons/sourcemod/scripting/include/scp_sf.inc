@@ -116,6 +116,18 @@ native bool SCPSF_CanTalkTo(int client, int target);
  */
 native void SCPSF_GetChatTag(int client, int target, char[] buffer, int length);
 
+native int SCPSF_GetClientItems(int client, int[] items, int maxlen);
+
+native int SCPSF_GetClientKills(int client);
+
+native int SCPSF_GetClientDisarmer(int client);
+
+native int SCPSF_GetRoundValue(const char[] key);
+
+native float SCPSF_GetRoundTime();
+
+native bool SCPSF_GetWaveInfo(float &timeLeft, int &group);
+
 /**
  * Calls when a specific event happens
  *
@@ -246,5 +258,11 @@ public void __pl_SCPSF_SetNTVOptional()
 	MarkNativeAsOptional("SCPSF_StopMusic");
 	MarkNativeAsOptional("SCPSF_CanTalkTo");
 	MarkNativeAsOptional("SCPSF_GetChatTag");
+	MarkNativeAsOptional("SCPSF_GetClientItems");
+	MarkNativeAsOptional("SCPSF_GetClientKills");
+	MarkNativeAsOptional("SCPSF_GetClientDisarmer");
+	MarkNativeAsOptional("SCPSF_GetRoundValue");
+	MarkNativeAsOptional("SCPSF_GetRoundTime");
+	MarkNativeAsOptional("SCPSF_GetWaveInfo");
 }
 #endif

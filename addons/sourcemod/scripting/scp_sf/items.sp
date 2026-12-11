@@ -260,6 +260,27 @@ bool Items_GetRandomWeapon(int rarity, WeaponEnum weapon)
 	return true;
 }
 
+int Items_GetClientIndexes(int client, int[] indexes, int maxlen)
+{
+	WeaponEnum fists;
+	Weapons.GetArray(0, fists);
+
+	int count;
+	WeaponEnum weapon;
+	int max = GetMaxWeapons(client);
+	for(int i; i<max && count<maxlen; i++)
+	{
+		int entity = GetEntPropEnt(client, Prop_Send, "m_hMyWeapons", i);
+		if(entity<=MaxClients || !IsValidEntity(entity))
+			continue;
+
+		int index = GetEntProp(entity, Prop_Send, "m_iItemDefinitionIndex");
+		if(index!=fists.Index && Items_GetWeaponByIndex(index, weapon) && !weapon.Hidden)
+			indexes[count++] = index;
+	}
+	return count;
+}
+
 int Items_Iterator(int client, int &index, bool all=false)
 {
 	int max = GetMaxWeapons(client);
